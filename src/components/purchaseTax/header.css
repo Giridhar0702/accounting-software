@@ -1,0 +1,55 @@
+/* Header Bar Container */
+.header-bar {
+  display: flex;
+  justify-content: left;
+  align-items: center;
+  gap: 20px;
+  padding: 15px 20px;
+
+  
+}
+
+/* Tab Button Styles */
+.tab-button {
+  background-color: #dcdcdc; /* Neutral background for inactive buttons */
+  color: #333; /* Darker text for better readability */
+  padding: 12px 24px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+/* Hover Effect for Buttons */
+.tab-button:hover {
+  background-color: #d4d4d4;
+}
+
+/* Active Tab Button Styles */
+.tab-button.active {
+  background-color: #007bff; 
+  color: #ffffff; /* White text for contrast */
+  box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+  transform: translateY(-2px);
+}
+
+/* Add Focus Styles for Accessibility */
+.tab-button:focus {
+  outline: 2px solid #0056b3;
+  outline-offset: 2px;
+}
+
+/* Responsive Adjustments for Mobile Devices */
+@media (max-width: 768px) {
+  .header-bar {
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .tab-button {
+    padding: 10px 16px;
+    font-size: 14px;
+  }
+}

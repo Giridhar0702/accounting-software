@@ -1,0 +1,155 @@
+* {
+  
+  margin: 0;
+  padding: 0;
+}
+
+body, html {
+  height: 100%;
+  width: 100%;
+  max-width: 100%;
+  font-family: Arial, sans-serif;
+}
+
+.product-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: #f4f6f9;
+  padding: 20px;
+}
+
+.add-product, .product-list {
+  width: 100%;
+  max-width: 100%;
+  background-color: #ffffff;
+  padding: 20px;
+  margin: 20px 0;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+h2 {
+  font-size: 24px;
+  margin-bottom: 15px;
+  color: #333;
+}
+
+form {
+  display: grid;
+  gap: 10px;
+}
+
+input[type="text"], input[type="number"] {
+  padding: 10px;
+  font-size: 16px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  min-width: 200px; /* Ensure inputs have a minimum width */
+}
+
+.button-group {
+  display: flex;
+  gap: 30px;
+  margin-top: 15px;
+  margin-right: 60px;
+}
+
+.product-table {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}
+
+th {
+  background-color: #f8f9fa;
+  color: #495057;
+}
+
+tr:hover {
+  background-color: #f1f1f1;
+}
+
+.button {
+ 
+  color: rgb(22, 39, 231);
+  border: none;
+  padding: 6px 12px;
+  font-size: 14px;
+  cursor: pointer;
+  border-radius: 4px;
+
+}
+
+.button:hover {
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.bot {
+  display: flex;
+  flex-wrap: wrap; /* Allows inputs to wrap to the next line */
+  gap: 10px;
+  width: 100%;
+}
+
+.primary-button, .secondary-button {
+  font-size: 16px;
+  border: none;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: background-color 0.3s;
+  white-space: nowrap; 
+}
+
+.primary-button {
+  padding: 10px 30px;
+  background-color: #007bff;
+  color: white;
+}
+
+.secondary-button {
+  padding: 10px 10px; 
+  background-color: #6c757d;
+  color: white;
+}
+
+.primary-button:hover {
+  background-color: #0056b3;
+}
+
+.secondary-button:hover {
+  background-color: #5a6268;
+}
+
+.search-box {
+  width: 20%;
+  padding: 10px;
+  margin-bottom: 15px;
+  font-size: 16px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.search-box::placeholder {
+  color: #aaa;
+}
+.delete-button {
+  
+  color: rgb(227, 89, 89);
+}
+
+.delete-button:hover {
+  text-decoration: underline;
+}

@@ -1,0 +1,172 @@
+/* Container for the entire app layout */
+.main-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 auto;
+  max-width: 1200px;
+  padding: 40px 20px;
+  background-color: #f5f5f7; /* Light background for better contrast */
+}
+.app-container {
+  display: flex;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: #333;
+  background-color: #f5f5f7; /* Light background for the entire app */
+}
+
+/* Main content styles */
+.main-content {
+ 
+
+  background-color: 0#f8f2f2;
+  width: 100%;
+  padding: 30px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: #333;
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.05);
+  background-color: #ffffff;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;  
+}
+
+/* Sales Summary Header */
+.sales-summary-header {
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.sales-summary-header h2 {
+  font-size: 28px;
+  color: #444;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}
+
+/* Date Filter Container */
+.date-filter-container {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin-bottom: 30px;
+}
+
+.date-input {
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background-color: #fafafa;
+  transition: border-color 0.3s ease;
+}
+
+.date-input:focus {
+  outline: none;
+  border-color: #007bff;
+}
+
+.filter-button {
+  padding: 8px 16px;
+  background-color: #007bff;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.filter-button:hover {
+  background-color: #0056b3;
+  transform: translateY(-2px);
+}
+
+/* Table Wrapper */
+.table-wrapper {
+  width: 100%;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.05);
+}
+
+/* Table Header and Data Rows */
+.table-header-row,
+.table-data-row {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+  padding: 15px;
+  align-items: center;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.table-header-row {
+  background-color: #007bff;
+  color: #fff;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.table-header-cell,
+.table-data-cell {
+  text-align: center;
+  font-size: 14px;
+}
+
+/* Alternate Row Styling */
+.table-data-row {
+  background-color: #f9f9f9;
+}
+
+.table-data-row:nth-child(even) {
+  background-color: #f1f1f1;
+}
+
+.table-data-row:hover {
+  background-color: #e9ecef;
+}
+
+/* Total Tax Summary */
+.total-tax-summary {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 20px 30px;
+  background-color: #f0f2f5;
+  font-weight: bold;
+  font-size: 18px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.total-tax-label {
+  margin-right: 10px;
+  color: #555;
+}
+
+.total-tax-value {
+  color: #007bff;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .table-header-row,
+  .table-data-row {
+    grid-template-columns: repeat(3, 1fr); /* Adjust columns for tablets */
+  }
+}
+
+@media (max-width: 480px) {
+  .main-content {
+    padding: 20px;
+  }
+
+  .table-header-row,
+  .table-data-row {
+    grid-template-columns: repeat(2, 1fr); /* Adjust columns for mobile */
+  }
+
+  .date-filter-container {
+    flex-direction: column;
+    gap: 10px;
+  }
+}

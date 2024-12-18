@@ -1,35 +1,31 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import Route from "./router/route.jsx";
+import LoginForm from "./components/login/signup.jsx";
+import SalesTaxSummaryReport from "./components/salesList/salesList.jsx";
+import PurchaseList from "./components/purchaseTax/purchaseTax.jsx";
+import SalesTax from "./components/salesTax/salesTax.jsx";
+import Product from "./components/product/product.jsx";
+import { useState } from "react";
+import './components/login/signup.css';
+import ExpenseList from "./components/Expanse/expenselist.jsx";
+import Expense from "./components/createExpanse/createExpense.jsx";
+import ForgetPassword from "./components/forgetPassword/forget.jsx";
+import Dashboard from "./components/dashBoard/dashBoard.jsx";
+import Sidebar from "./components/sidebar/sideBar.jsx";
+import Login from "./components/login/login.jsx";
+import Invoice from "./components/invoice/invoice.jsx";
+import SalesList from "./components/salesList/salesList.jsx";
+import SalesForm from "./components/salesFrom/salesFrom.jsx";
+import HeaderBar from "./components/purchaseTax/header.jsx";
+
 
 function App() {
-  const [count, setCount] = useState(0)
-
   return (
     <>
-      <div>
-        <a href="https://vitejs.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    <Route/>
+    
+   
+   </>
+  );
 }
 
 export default App
