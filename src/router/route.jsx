@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import Login from "../components/login/login.jsx";
 // import Signup from "../signup.jsx";
@@ -7,13 +7,15 @@ import Dashboardlayout from './dashBoardroutes.jsx'
 import LoginForm from "../components/login/signup.jsx";
 
 function App() {
+
+  const[sidename,setsidename] = useState('')
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Login />} />
+        <Route path="/" element={<Login setsidename={setsidename} />} />
         <Route path="/forget" element={<Forget />} />
         <Route path="/signup" element={<LoginForm/>} />
-        <Route path="/dashboard/*" element={<Dashboardlayout/>} />
+        <Route path="/dashboard/*" element={<Dashboardlayout sidename={sidename} />} />
         
       </Routes>
     </BrowserRouter>

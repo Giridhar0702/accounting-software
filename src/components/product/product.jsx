@@ -6,6 +6,7 @@ function Product() {
   const [products, setProducts] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [isEditing, setIsEditing] = useState(false);
+  const [filteredProducts, setFilteredProducts] = useState([]);
   const [currentProduct, setCurrentProduct] = useState({
     id: "",
     name: "",
@@ -15,27 +16,25 @@ function Product() {
     hsnCode: "",
   });
 
-  const [id, setId] = useState('');
-  const [name, setname] = useState('');
-  const [units, setunits] = useState('');
-  const [salesprice, setsalesprice] = useState('');
-  const [purchaseprice, setpurchaseprice] = useState('');
-  const [hsncode, sethsncode] = useState('');
-
-  console.log(id, name, units, salesprice, purchaseprice, hsncode);
+  const [id, setId] = useState("");
+  const [name, setname] = useState("");
+  const [units, setunits] = useState("");
+  const [salesprice, setsalesprice] = useState("");
+  const [purchaseprice, setpurchaseprice] = useState("");
+  const [hsncode, sethsncode] = useState("");
 
   // Fetch products when the component mounts
-  useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        const response = await axios.get("http://localhost:5000/inventory");
-        setProducts(response.data);
-      } catch (err) {
-        console.error("Error fetching products:", err);
-      }
-    };
-    fetchProducts();
-  }, []);
+  // useEffect(() => {
+  //   const fetchProducts = async () => {
+  //     try {
+  //       const response = await axios.get("http://localhost:5000/inventory");
+  //       setProducts(response.data);
+  //     } catch (err) {
+  //       console.error("Error fetching products:", err);
+  //     }
+  //   };
+  //   fetchProducts();
+  // }, []);
 
   // Handle input changes for product fields
   const handleInputChange = (e) => {
@@ -43,66 +42,8 @@ function Product() {
     setCurrentProduct((prev) => ({ ...prev, [name]: value }));
   };
 
-  // Handle the form submission for adding/updating products
-  const handleSave = async (e) => {
-    e.preventDefault();
-    console.log("Submitting product:", currentProduct);
-
-    try {
-      const url = isEditing
-        ? `http://localhost:5000/inventory/${currentProduct.id}`
-        : `http://localhost:5000/inventory`;
-      const method = isEditing ? "PUT" : "POST";
-
-      // Log URL, method, and body before making the request
-      console.log("Request Details:", {
-        url,
-        method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(currentProduct),
-      });
-
-      const response = await fetch(url, {
-        method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(currentProduct),
-      });
-
-      console.log("Response Status:", response.status);
-
-      if (response.ok) {
-        const updatedProduct = await response.json();
-        console.log("Server Response:", updatedProduct);
-
-        if (isEditing) {
-          setProducts((prev) =>
-            prev.map((product) =>
-              product.id === currentProduct.id ? updatedProduct : product
-            )
-          );
-        } else {
-          setProducts((prev) => [...prev, updatedProduct]);
-        }
-        setIsEditing(false);
-        setCurrentProduct({
-          id: "",
-          name: "",
-          units: "",
-          purchase: "",
-          salesPrice: "",
-          hsnCode: "",
-        });
-      } else {
-        const errorMessage = await response.text();
-        console.error("Error Response Text:", errorMessage);
-        alert("Error saving product.");
-      }
-    } catch (err) {
-      console.error("Error saving product:", err);
-    }
-  };
-
-  const addProduct = async () => {
+  const addProduct = async (e) => {
+    // e.preventDefault(); // Prevent the default form submission behavior
     try {
       const response = await axios.post("http://localhost:5000/inventoryadd", {
         id,
@@ -112,14 +53,29 @@ function Product() {
         purchaseprice,
         hsncode,
       });
+      console.log("Product added successfully:", response.data);
+      setId("");
+      setname("");
+      setunits("");
+      setsalesprice("");
+      setpurchaseprice("");
+      sethsncode("");
     } catch (err) {
-      console.error("Error logging in:", err);
+      console.error("Error adding product:", err.message);
     }
   };
 
-  // Handle search input
-  const handleSearchChange = (e) => {
-    setSearchQuery(e.target.value);
+  const handleSearch = (query) => {
+    setSearchQuery(query); // Update the search query state
+    if (query.trim() === "") {
+      setFilteredProducts(products); // If search is empty, show all products
+    } else {
+      const filtered = products.filter(
+        (product) =>
+          product.productname.toLowerCase().includes(query.toLowerCase()) // Case-insensitive match
+      );
+      setFilteredProducts(filtered);
+    }
   };
 
   // Handle edit click, load the product into the form for editing
@@ -138,10 +94,21 @@ function Product() {
     }
   };
 
-  // Filtered products based on search query
-  // const filteredProducts = products.filter((product) =>
-  //   product.name.toLowerCase().includes(searchQuery.toLowerCase())
-  // );
+  const fetchProducts = async () => {
+    try {
+      const response = await axios.get("http://localhost:5000/products");
+      console.log(response.data);
+      setProducts(response.data);
+      setFilteredProducts(response.data); 
+    } catch (err) {
+      console.error("Error fetching products:", err);
+    }
+  };
+
+  // Fetch products when the component mounts
+  useEffect(() => {
+    fetchProducts();
+  }, []);
 
   return (
     <div className="product-container">
@@ -194,7 +161,7 @@ function Product() {
             />
             <input
               type="text"
-              placeholder="HSN Code"
+              placeholder="GST"
               name="hsnCode"
               value={hsncode}
               onChange={(e) => sethsncode(e.target.value)}
@@ -205,7 +172,7 @@ function Product() {
             <button
               type="submit"
               className="primary-button"
-              onClick={() => addProduct}
+              onClick={(e) => addProduct(e)}
             >
               {isEditing ? "Save" : "Add Product"}
             </button>
@@ -238,67 +205,41 @@ function Product() {
         <div className="search-container">
           <input
             type="text"
+            style={{width:'30%'}}
             className="search-box"
             placeholder="Search Products..."
             value={searchQuery}
-            onChange={handleSearchChange}
+            onChange={(e) => handleSearch(e.target.value)} // Call handleSearch on input change
           />
-          <i className="search-icon fa fa-search"></i>
+          
         </div>
 
         <div className="product-table">
-          <table>
+          <table border="1">
             <thead>
               <tr>
                 <th>Product ID</th>
                 <th>Product Name</th>
                 <th>Units</th>
-                <th>Purchase</th>
+                <th>Purchase Price</th>
+                <th>GST</th>
                 <th>Sales Price</th>
-                <th>HSN Code</th>
-                <th>Edit</th>
-                <th>Delete</th>
               </tr>
             </thead>
-            {/* <tbody>
-              {filteredProducts.map((product) => (
-                <tr key={product.id}>
-                  <td>{product.id}</td>
-                  <td>{product.name}</td>
-                  <td>{product.units}</td>
-                  <td>{product.purchase}</td>
-                  <td>{product.salesPrice}</td>
-                  <td>{product.hsnCode}</td>
-                  <td>
-                    <button
-                      onClick={() => handleEditClick(product)}
-                      className="edit-button"
-                    >
-                      Edit
-                    </button>
-                  </td>
-                  <td>
-                    <button
-                      onClick={() => handleDelete(product.id)}
-                      className="delete-button"
-                    >
-                      Delete
-                    </button>
-                  </td>
-                </tr>
-              ))}
-              {filteredProducts.length === 0 && (
-                <tr>
-                  <td
-                    colSpan="8"
-                    style={{ textAlign: "center", color: "gray" }}
-                  >
-                    No products found.
-                  </td>
-                </tr>
-              )}
-            </tbody> */}
-          </table>
+            <tbody>
+          {filteredProducts.map((product) => (
+            <tr key={product.productid}>
+              <td>{product.productid}</td>
+              <td>{product.productname}</td>
+              <td>{product.units}</td>
+              <td>{product.purchase}</td>
+              <td>{product.hsncode}</td>
+              <td>{product.saleprice}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {filteredProducts.length === 0 && <p>No products found</p>}
         </div>
       </div>
     </div>

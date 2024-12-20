@@ -5,7 +5,7 @@ import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import "./login.css";
 
-function Login() {
+function Login({setsidename}) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const navigate = useNavigate();
@@ -20,6 +20,7 @@ function Login() {
       });
       if (response.data.length > 0) {
         navigate("/dashboard");
+        setsidename(username);
       } else {
         alert("Login failed, please try again.");
       }

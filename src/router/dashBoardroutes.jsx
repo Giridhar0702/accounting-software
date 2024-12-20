@@ -11,7 +11,7 @@ import SalesList from "../components/salesList/salesList";
 import ExpenseList from "../components/Expanse/expenselist";
 import LoginForm from "../components/login/signup";
 
-function DashboardLayout() {
+function DashboardLayout({sidename}) {
   return (
     <div
       style={{
@@ -22,7 +22,7 @@ function DashboardLayout() {
       }}
     >
       <div style={{height:'100%', width:'20%'}}>
-        <Sidebar/>
+        <Sidebar sidename={sidename}/>
       </div>
       <div style={{height:'100%', width:'80%'}}>
         <Routes>

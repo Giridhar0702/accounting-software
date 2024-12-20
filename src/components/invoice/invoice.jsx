@@ -1,43 +1,45 @@
 import React from 'react';
-import './invoice.css'
-const Invoice = () => {
+import './invoice.css';
+
+const Iinvoice = () => {
   return (
-    <div className="invoice-page">
-      
-      <div className="invoice-container">
-        <header className="invoice-header">
-          <div className="title">INVOICE</div>
-        </header>
-
-        <section className="invoice-details">
-          <div className="section">
+    <div className="invoice-container">
+      <header className="invoice-header">
+        <h1 className="invoice-logo">DEMO</h1>
+        <div className="invoice-actions">
+          <button className="share-button">Share</button>
+          <button className="print-button">Print</button>
+        </div>
+      </header>
+      <main>
+        <h2 className="invoice-title">Invoice</h2>
+        <div className="invoice-details">
+          <div className="detail-section">
             <h3>Customer</h3>
-            <p>Name: _________________________</p>
-            <p>Address: ______________________</p>
-            <p>Phone: ________________________</p>
+            <p>Ajith kumar</p>
+            <p>786452235.</p>
           </div>
-          <div className="section">
+          <div className="detail-section">
             <h3>Shipped to</h3>
-            <p>Company: ______________________</p>
-            <p>Location: ______________________</p>
+            <p>Sharuk courier service,</p>
+            <p>erode,</p>
+            <p>638054.</p>
           </div>
-          <div className="section">
-            <h3>Invoice Details</h3>
-            <p>Invoice Number: _______________</p>
-            <p>Date: _________________________</p>
-            <p>Vehicle: _______________________</p>
-            <p>Seller Name: __________________</p>
+          <div className="detail-section">
+            <h3>Invoice details</h3>
+            <p>Invoice: OM78-98</p>
+            <p>Date: 10-8-2024</p>
+           
           </div>
-        </section>
-
+        </div>
         <table className="invoice-table">
           <thead>
             <tr>
               <th>#</th>
-              <th>Item and Description</th>
+              <th>Item and description</th>
               <th>Qty</th>
               <th>Rate</th>
-              <th>Rate (exl)</th>
+              <th>Rate(exl)</th>
               <th>Tax</th>
               <th>Amount</th>
             </tr>
@@ -45,46 +47,32 @@ const Invoice = () => {
           <tbody>
             <tr>
               <td>1</td>
-              <td>____________________________</td>
-              <td>____</td>
-              <td>____</td>
-              <td>____</td>
-              <td>____</td>
-              <td>_________</td>
+              <td>
+                wire<br />
+                <span>HSN code: 20678</span>
+              </td>
+              <td>1000</td>
+              <td>100.00</td>
+              <td>100.00</td>
+              <td>8%</td>
+              <td>10000.00</td>
             </tr>
           </tbody>
         </table>
-
-        <div className="amount-in-words">
-          Amount in words: __________________________
+        <div className="totals-section">
+          <div className="amount-words">
+            Amount in words: <strong>Ten thousand and eight hundred</strong>
+          </div>
+          <div className="totals">
+            <p>Subtotal: 10000.00</p>
+            <p>CGST 4%: 400.00</p>
+            <p>SGST 4%: 400.00</p>
+            <p className="total">Total (₹): 10800.00</p>
+          </div>
         </div>
-
-        <section className="totals-section">
-          <div className="totals-row">
-            <span>Subtotal</span>
-            <span>_________</span>
-          </div>
-          <div className="totals-row">
-            <span>CGST 4%</span>
-            <span>_________</span>
-          </div>
-          <div className="totals-row">
-            <span>SGST 4%</span>
-            <span>_________</span>
-          </div>
-          <div className="totals-row total">
-            <span>Total(₹)</span>
-            <span>_________</span>
-          </div>
-        </section>
-
-        <div className="buttons">
-          <button className="button share">Share</button>
-          <button className="button print">Print</button>
-        </div>
-      </div>
+      </main>
     </div>
   );
 };
 
-export default Invoice;
+export default Iinvoice;

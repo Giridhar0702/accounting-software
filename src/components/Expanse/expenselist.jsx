@@ -1,141 +1,122 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import "./expenselist.css";
+import axios from "axios";
 
 function ExpensePage() {
-  const [expenses, setExpenses] = useState([
-    {
-      id: 1,
-      type: "Travel",
-      paidFrom: "Cash",
-      category: "Office",
-      date: "2024-12-01",
-      amount: "₹ 5000",
-      description: "Taxi fare",
-      receipt: null,
-    },
-    {
-      id: 2,
-      type: "Food",
-      paidFrom: "Bank",
-      category: "Tax Excluded",
-      date: "2024-12-02",
-      amount: "₹ 1200",
-      description: "Client lunch",
-      receipt: null,
-    },
-  ]);
+  const [products, setProducts] = useState([]);
 
-  const [searchQuery, setSearchQuery] = useState("");
-  const [isEditing, setIsEditing] = useState(false);
-  const [currentExpense, setCurrentExpense] = useState({
-    id: "",
+  const [filteredProducts, setFilteredProducts] = useState([]);
+  const [formData, setFormData] = useState({
     type: "",
     paidFrom: "",
     category: "",
     date: "",
     amount: "",
     description: "",
-    receipt: null,
+    gstTax:"0",
   });
 
+  
+
+  const [isEditing, setIsEditing] = useState(false); // State for editing mode
+
+  // Handle input change
   const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setCurrentExpense((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    setCurrentExpense((prev) => ({
-      ...prev,
-      receipt: file ? URL.createObjectURL(file) : null,
-    }));
-  };
-
-  const handleSave = (e) => {
-    e.preventDefault();
-    if (isEditing) {
-      setExpenses((prev) =>
-        prev.map((expense) =>
-          expense.id === currentExpense.id ? currentExpense : expense
-        )
-      );
-    } else {
-      setExpenses((prev) => [
-        ...prev,
-        { ...currentExpense, id: expenses.length + 1 },
-      ]);
-    }
-    setIsEditing(false);
-    setCurrentExpense({
-      id: "",
-      type: "",
-      paidFrom: "",
-      category: "",
-      date: "",
-      amount: "",
-      description: "",
-      receipt: null,
+    const { name, value } = e.target; // Extract field name and value
+    setFormData({
+      ...formData, // Keep the existing fields
+      [name]: value, // Update the specific field
     });
   };
 
-  const handleEditClick = (expense) => {
-    setIsEditing(true);
-    setCurrentExpense({ ...expense });
+  const handleSubmit = async (e) => {
+ 
+
+    try {
+      const response = await axios.post("http://localhost:5000/add-expense", {
+        formData,
+      });
+      setFormData({
+        type: "",
+        paidFrom: "",
+        category: "",
+        date: "",
+        amount: "",
+        description: "",
+        gstTax:'',
+      });
+    } catch (err) {
+      console.error("Error adding expense:", err);
+    }
   };
 
-  const handleDelete = (id) => {
-    setExpenses((prev) => prev.filter((expense) => expense.id !== id));
-  };
-
+  // Handle cancel button (if editing)
   const handleCancel = () => {
     setIsEditing(false);
-    setCurrentExpense({
-      id: "",
+    // Reset form data if needed
+    setFormData({
       type: "",
       paidFrom: "",
       category: "",
       date: "",
       amount: "",
       description: "",
-      receipt: null,
+      gstTax:"",
     });
   };
 
-  const filteredExpenses = expenses.filter((expense) =>
-    expense.type.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const fetchProducts = async () => {
+    try {
+      const response = await axios.get("http://localhost:5000/showexpense");
+      setProducts(response.data);
+      setFilteredProducts(response.data);
+    } catch (err) {
+      console.error("Error fetching products:", err);
+    }
+  };
 
+  let total = 0;
+  useEffect(() => {
+    fetchProducts();
+  }, [products]);
   return (
-    <div className="expense-page-container">
+    <div
+      className="expense-page-container"
+      style={{ overflowY: "scroll", height: "100vh", scrollbarWidth: "none" }}
+    >
       <div className="add-expense">
         <h2>{isEditing ? "Edit Expense" : "Add Expense"}</h2>
-        <form onSubmit={handleSave}>
+        <form onSubmit={handleSubmit}>
           <div className="form-fields">
             <input
               type="text"
               placeholder="Expense Type"
               name="type"
-              value={currentExpense.type}
+              value={formData.type}
               onChange={handleInputChange}
               required
             />
             <select
               name="paidFrom"
-              value={currentExpense.paidFrom}
+              value={formData.paidFrom}
               onChange={handleInputChange}
               required
             >
-              <option value="">Paid From</option>
+              <option value="" hidden>
+                Paid From
+              </option>
               <option value="Cash">Cash</option>
               <option value="Bank">Bank</option>
             </select>
             <select
               name="category"
-              value={currentExpense.category}
+              value={formData.category}
               onChange={handleInputChange}
               required
             >
-              <option value="">Category</option>
+              <option value="" hidden>
+                Category
+              </option>
               <option value="Office">Office</option>
               <option value="Tax Included">Tax Included</option>
               <option value="Tax Excluded">Tax Excluded</option>
@@ -143,7 +124,7 @@ function ExpensePage() {
             <input
               type="date"
               name="date"
-              value={currentExpense.date}
+              value={formData.date}
               onChange={handleInputChange}
               required
             />
@@ -151,25 +132,39 @@ function ExpensePage() {
               type="number"
               placeholder="Amount"
               name="amount"
-              value={currentExpense.amount}
+              value={formData.amount}
               onChange={handleInputChange}
               required
             />
             <textarea
               placeholder="Description"
               name="description"
-              value={currentExpense.description}
+              value={formData.description}
               onChange={handleInputChange}
             ></textarea>
-            <input
-              type="file"
-              onChange={handleFileChange}
-              accept="image/*"
-            />
+
+            {/* Conditionally render the GST TAX dropdown if category is "Tax Included" */}
+            {formData.category === "Tax Included" && (
+              <select
+                name="gstTax"
+                value={formData.gstTax}
+                onChange={handleInputChange}
+                required
+              >
+                <option value="0" hidden selected>
+                  GST TAX
+                </option>
+                <option value="5">5%</option>
+                <option value="12">12%</option>
+                <option value="18">18%</option>
+                <option value="28">28%</option>
+              </select>
+            )}
           </div>
+
           <div className="button-group">
             <button type="submit" className="primary-button">
-              {isEditing ? "Save" : "Add Expense"}
+              Add Expense
             </button>
             {isEditing && (
               <button
@@ -189,67 +184,70 @@ function ExpensePage() {
         <div className="search-container">
           <input
             type="text"
+            style={{width:'30%'}}
             className="search-box"
             placeholder="Search Expenses..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
-        <div className="table-container">
+        <div className="table-container" style={{ paddingBottom: "15px" }}>
           <table>
             <thead>
               <tr>
                 <th>ID</th>
-                <th>Type</th>
                 <th>Paid From</th>
                 <th>Category</th>
                 <th>Date</th>
                 <th>Amount</th>
                 <th>Description</th>
-                <th>Receipt</th>
-                <th>Edit</th>
                 <th>Delete</th>
               </tr>
             </thead>
             <tbody>
-              {filteredExpenses.map((expense) => (
+              {products.map((expense) => (
                 <tr key={expense.id}>
-                  <td>{expense.id}</td>
-                  <td>{expense.type}</td>
-                  <td>{expense.paidFrom}</td>
+                  <td>{expense.sno}</td>
+                  <td>{expense.paid}</td>
                   <td>{expense.category}</td>
-                  <td>{expense.date}</td>
+                  <td>{expense.dates}</td>
                   <td>{expense.amount}</td>
-                  <td>{expense.description}</td>
+                  <td>{expense.descriptions}</td>
+
+                
                   <td>
-                    {expense.receipt ? (
-                      <a href={expense.receipt} target="_blank" rel="noopener noreferrer">
-                        View Receipt
-                      </a>
-                    ) : (
-                      "No Receipt"
-                    )}
-                  </td>
-                  <td>
-                    <button onClick={() => handleEditClick(expense)}>Edit</button>
-                  </td>
-                  <td>
-                    <button
+                    <div
                       onClick={() => handleDelete(expense.id)}
-                      className="delete-button"
+                     style={{textDecoration:'underline', fontSize:'13px', color:'navy'}}
                     >
                       Delete
-                    </button>
+                    </div>
                   </td>
                 </tr>
               ))}
-              {filteredExpenses.length === 0 && (
+              {products.length === 0 && (
                 <tr>
-                  <td colSpan="10" style={{ textAlign: "center", color: "gray" }}>
+                  <td
+                    colSpan="10"
+                    style={{ textAlign: "center", color: "gray" }}
+                  >
                     No expenses found.
                   </td>
                 </tr>
               )}
+              <tr>
+                <td colSpan="6" style={{ textAlign: "right" }}>
+                  Total:
+                </td>
+                <td colSpan="2" style={{ textAlign: "center" }}>
+                  {/* Calculating the total amount */}
+                  {products
+                    .reduce(
+                      (total, expense) =>
+                        total + (parseFloat(expense.amount) || 0),
+                      0
+                    )
+                    .toFixed(2)}
+                </td>
+              </tr>
             </tbody>
           </table>
         </div>
