@@ -20,6 +20,7 @@ function Login({setsidename}) {
       });
       if (response.data.length > 0) {
         navigate("/dashboard");
+        localStorage.setItem("username",username)
         setsidename(username);
       } else {
         alert("Login failed, please try again.");

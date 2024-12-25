@@ -5,48 +5,7 @@ import HeaderBar from "./header.jsx";
 
 const PurchaseList = () => {
   const [products, setProducts] = useState([]);
-  const initialData = [
-    {
-      id: 1,
-      date: "2024-10-16",
-      purchaserGst: "27EFGHI5678J1Z7",
-      voucherNo: "PUR/01",
-      amount: 12000.0,
-      gstRate: 18,
-    },
-    {
-      id: 2,
-      date: "2024-10-13",
-      purchaserGst: "27JKLMN9123K1Z9",
-      voucherNo: "PUR/02",
-      amount: 5500.0,
-      gstRate: 9,
-    },
-    {
-      id: 3,
-      date: "2024-10-12",
-      purchaserGst: "27VWXYZ7890M1Z1",
-      voucherNo: "PUR/03",
-      amount: 8000.0,
-      gstRate: 18,
-    },
-    {
-      id: 4,
-      date: "2024-10-10",
-      purchaserGst: "27VWXYZ7890M1Z1",
-      voucherNo: "PUR/04",
-      amount: 9500.0,
-      gstRate: 9,
-    },
-    {
-      id: 5,
-      date: "2024-10-09",
-      purchaserGst: "27EFGHI5678J1Z7",
-      voucherNo: "PUR/05",
-      amount: 6700.0,
-      gstRate: 18,
-    },
-  ];
+  const initialData = [];
 
   const [purchaseData] = useState(initialData);
   const [filteredData, setFilteredData] = useState(initialData);
@@ -54,7 +13,8 @@ const PurchaseList = () => {
   const [toDate, setToDate] = useState("");
 
   const calculateGstAmount = (amount, gstRate) => {
-    return (amount * gstRate) / 100;
+    console.log(gstRate)
+    return gstRate;
   };
 
   const totalGstAmount = filteredData.reduce((total, item) => {
@@ -78,6 +38,7 @@ const PurchaseList = () => {
     });
     setFilteredData(filtered);
   };
+
   const fetchProducts = async () => {
     try {
       const response = await axios.get(
@@ -91,11 +52,8 @@ const PurchaseList = () => {
 
   const totals = products.reduce(
     (acc, item) => {
-      const gstAmount = (item.gst / 100) * item.amount;
-
-      // Accumulate totals
+      const gstAmount = item.gst * 1;
       acc.totalGST += gstAmount;
-
       return acc;
     },
     {
@@ -107,8 +65,7 @@ const PurchaseList = () => {
 
   useEffect(() => {
     fetchProducts();
-    console.log(products);
-  }, [products]);
+  }, []); // Remove products from dependency array
 
   return (
     <div
@@ -141,32 +98,22 @@ const PurchaseList = () => {
             <tr>
               <th>Date</th>
               <th>Voucher No</th>
-              <th>Amount</th>
-              <th>GST Rate (%)</th>
+              <th>Seller GST ID </th>
               <th>GST Amount</th>
               <th>Total Amount</th>
             </tr>
           </thead>
           <tbody>
             {products.map((item) => {
-              const gstAmount = calculateGstAmount(item.amount, item.gstRate);
+              const gstAmount = calculateGstAmount(item.amount, item.gst);
               const totalAmount = item.amount + gstAmount;
-
               return (
                 <tr key={item.id}>
                   <td>{item.dates}</td>
                   <td>PUR/{item.sno}</td>
-                  <td>{Number(item.amount).toFixed(2)}</td>
-                  <td>{item.gst}%</td>
-                  <td>{((item.gst / 100) * item.amount).toFixed(2)}</td>
-                  <td>
-                    {(
-                      Number(item.amount) +
-                      (item.gst / 100) * item.amount
-                    ).toFixed(2)}
-                  </td>
-                  {/* <td>{gstAmount.toFixed(2)}</td>
-                  <td>{totalAmount.toFixed(2)}</td> */}
+                  <td>{item.seller_id}</td>
+                  <td>{item.gst}</td>
+                  <td>{item.amount}</td>
                 </tr>
               );
             })}

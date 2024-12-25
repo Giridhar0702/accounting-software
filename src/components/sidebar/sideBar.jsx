@@ -32,15 +32,16 @@
 
 // export default Sidebar;
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Login from "../login/login";
+import axios from "axios";
 
 const Sidebar = ({ sidename }) => {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [activeItem, setActiveItem] = useState("dashboard");
   
-
+const [companyname,setcompanyname]=useState("")
   const menuItems = [
     { id: "dashboard", label: "Dashboard", icon: "📊", route:null},
     { id: "sales", label: "Sales", icon: "💰", route: "sales-data" },
@@ -66,6 +67,17 @@ const Sidebar = ({ sidename }) => {
       navigate(item.route);
     }
   };
+  useEffect(()=>{
+    const fetch=async ()=>{
+    
+      const response = await axios.post("http://localhost:5000/getcompany", {
+        name:localStorage.getItem("username")
+      });
+      console.log(response.data.message[0].companyname)
+      setcompanyname(response.data.message[0].companyname)
+    }
+    fetch()
+  },[])
 
   return (
     <div
@@ -110,17 +122,17 @@ const Sidebar = ({ sidename }) => {
               fontWeight: "bold",
             }}
           >
-            D
+            
           </div>
           {!isCollapsed && (
-            <h2 style={{ margin: 0, fontSize: "18px" }}>DEMO</h2>
+      <h2 style={{ margin: 0, fontSize: "18px" }}>{companyname}</h2>
           )}
         </div>
         {/* <button
           onClick={() => setIsCollapsed(!isCollapsed)}
           style={{
             border: "none",
-            background: "none",
+            background: "none", 
             cursor: "pointer",
             padding: "8px",
             display: isCollapsed ? "none" : "block",
@@ -133,7 +145,7 @@ const Sidebar = ({ sidename }) => {
       {/* Navigation Menu */}
       <nav
         style={{
-          flex: 1,
+          flex:1,
           overflowY: "auto",
           scrollbarWidth: "none",
           padding: "20px 10px",

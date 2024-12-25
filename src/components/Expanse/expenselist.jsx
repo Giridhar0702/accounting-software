@@ -4,7 +4,6 @@ import axios from "axios";
 
 function ExpensePage() {
   const [products, setProducts] = useState([]);
-
   const [filteredProducts, setFilteredProducts] = useState([]);
   const [formData, setFormData] = useState({
     type: "",
@@ -13,10 +12,10 @@ function ExpensePage() {
     date: "",
     amount: "",
     description: "",
-    gstTax:"0",
+    gstTax: "",
+    vendor: "",
+    sellerGstId: "", // Add seller GST ID field to formData
   });
-
-  
 
   const [isEditing, setIsEditing] = useState(false); // State for editing mode
 
@@ -30,30 +29,43 @@ function ExpensePage() {
   };
 
   const handleSubmit = async (e) => {
- 
+    e.preventDefault(); // Prevent default form submission behavior
+
+    console.log("Form Data being submitted:", formData); // Log formData to inspect the values
 
     try {
       const response = await axios.post("http://localhost:5000/add-expense", {
-        formData,
+        formData, // Send formData object as expected by the backend
       });
-      setFormData({
-        type: "",
-        paidFrom: "",
-        category: "",
-        date: "",
-        amount: "",
-        description: "",
-        gstTax:'',
-      });
+
+      // Check if the response is successful
+      if (response.status === 200) {
+        console.log("Expense added successfully:", response.data);
+
+        // Reset form data after successful submission
+        setFormData({
+          type: "",
+          paidFrom: "",
+          category: "",
+          date: "",
+          amount: "",
+          description: "",
+          gstTax: "",
+          vendor: "",
+          sellerGstId: "", // Reset seller GST ID
+        });
+      }
     } catch (err) {
-      console.error("Error adding expense:", err);
+      console.error(
+        "Error adding expense:",
+        err.response ? err.response.data : err.message
+      );
     }
   };
 
   // Handle cancel button (if editing)
   const handleCancel = () => {
     setIsEditing(false);
-    // Reset form data if needed
     setFormData({
       type: "",
       paidFrom: "",
@@ -61,13 +73,17 @@ function ExpensePage() {
       date: "",
       amount: "",
       description: "",
-      gstTax:"",
+      gstTax: "",
+      vendor: "",
+      sellerGstId: "", // Reset seller GST ID
     });
   };
 
   const fetchProducts = async () => {
     try {
       const response = await axios.get("http://localhost:5000/showexpense");
+     
+      
       setProducts(response.data);
       setFilteredProducts(response.data);
     } catch (err) {
@@ -75,10 +91,16 @@ function ExpensePage() {
     }
   };
 
-  let total = 0;
   useEffect(() => {
     fetchProducts();
   }, [products]);
+
+  // Calculate total
+  const totalAmount = products.reduce(
+    (total, expense) => total + (parseFloat(expense.amount) || 0),
+    0
+  );
+
   return (
     <div
       className="expense-page-container"
@@ -90,9 +112,16 @@ function ExpensePage() {
           <div className="form-fields">
             <input
               type="text"
-              placeholder="Expense Type"
+              placeholder="Category"
               name="type"
               value={formData.type}
+              onChange={handleInputChange}
+              required
+            />
+            <input
+              type="date"
+              name="date"
+              value={formData.date}
               onChange={handleInputChange}
               required
             />
@@ -115,24 +144,46 @@ function ExpensePage() {
               required
             >
               <option value="" hidden>
-                Category
+                GST
               </option>
               <option value="Office">Office</option>
               <option value="Tax Included">Tax Included</option>
               <option value="Tax Excluded">Tax Excluded</option>
             </select>
-            <input
-              type="date"
-              name="date"
-              value={formData.date}
-              onChange={handleInputChange}
-              required
-            />
+
             <input
               type="number"
               placeholder="Amount"
               name="amount"
               value={formData.amount}
+              onChange={handleInputChange}
+              required
+            />
+            {formData.category === "Tax Included" && (
+              <>
+                <input
+                  type="number"
+                  placeholder="Tax"
+                  name="gstTax"
+                  value={formData.gstTax}
+                  onChange={handleInputChange}
+                  required
+                />
+                <input
+                  type="text"
+                  placeholder="Seller GST ID"
+                  name="sellerGstId"
+                  value={formData.sellerGstId}
+                  onChange={handleInputChange}
+                  required
+                />
+              </>
+            )}
+            <input
+              type="text"
+              placeholder="Vendor/Payee"
+              name="vendor"
+              value={formData.vendor}
               onChange={handleInputChange}
               required
             />
@@ -142,24 +193,6 @@ function ExpensePage() {
               value={formData.description}
               onChange={handleInputChange}
             ></textarea>
-
-            {/* Conditionally render the GST TAX dropdown if category is "Tax Included" */}
-            {formData.category === "Tax Included" && (
-              <select
-                name="gstTax"
-                value={formData.gstTax}
-                onChange={handleInputChange}
-                required
-              >
-                <option value="0" hidden selected>
-                  GST TAX
-                </option>
-                <option value="5">5%</option>
-                <option value="12">12%</option>
-                <option value="18">18%</option>
-                <option value="28">28%</option>
-              </select>
-            )}
           </div>
 
           <div className="button-group">
@@ -184,7 +217,7 @@ function ExpensePage() {
         <div className="search-container">
           <input
             type="text"
-            style={{width:'30%'}}
+            style={{ width: "30%" }}
             className="search-box"
             placeholder="Search Expenses..."
           />
@@ -194,10 +227,14 @@ function ExpensePage() {
             <thead>
               <tr>
                 <th>ID</th>
-                <th>Paid From</th>
-                <th>Category</th>
                 <th>Date</th>
+                <th>Category</th>
+                <th>Vendor/Payee</th>
                 <th>Amount</th>
+                <th>GST</th>
+                <th>Method</th>
+                <th>Paid From</th>
+            
                 <th>Description</th>
                 <th>Delete</th>
               </tr>
@@ -206,17 +243,22 @@ function ExpensePage() {
               {products.map((expense) => (
                 <tr key={expense.id}>
                   <td>{expense.sno}</td>
-                  <td>{expense.paid}</td>
-                  <td>{expense.category}</td>
                   <td>{expense.dates}</td>
+                  <td>{expense.expensetype}</td>
+                  <td>{expense.vendername}</td>
                   <td>{expense.amount}</td>
+                  <td>{expense.gst === "0" ? "-" : expense.gst}</td>
+                  <td>{expense.category}</td>
+                  <td>{expense.paid}</td>
                   <td>{expense.descriptions}</td>
-
-                
                   <td>
                     <div
                       onClick={() => handleDelete(expense.id)}
-                     style={{textDecoration:'underline', fontSize:'13px', color:'navy'}}
+                      style={{
+                        textDecoration: "underline",
+                        fontSize: "13px",
+                        color: "navy",
+                      }}
                     >
                       Delete
                     </div>
@@ -238,14 +280,7 @@ function ExpensePage() {
                   Total:
                 </td>
                 <td colSpan="2" style={{ textAlign: "center" }}>
-                  {/* Calculating the total amount */}
-                  {products
-                    .reduce(
-                      (total, expense) =>
-                        total + (parseFloat(expense.amount) || 0),
-                      0
-                    )
-                    .toFixed(2)}
+                  {totalAmount.toFixed(2)}
                 </td>
               </tr>
             </tbody>
@@ -257,3 +292,5 @@ function ExpensePage() {
 }
 
 export default ExpensePage;
+
+

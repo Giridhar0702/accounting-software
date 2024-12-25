@@ -221,8 +221,9 @@ function Product() {
                 <th>Product ID</th>
                 <th>Product Name</th>
                 <th>Units</th>
-                <th>Purchase Price</th>
                 <th>GST</th>
+                <th>Purchase Price</th>
+                
                 <th>Sales Price</th>
               </tr>
             </thead>
@@ -232,8 +233,9 @@ function Product() {
               <td>{product.productid}</td>
               <td>{product.productname}</td>
               <td>{product.units}</td>
+             
+              <td>{product.hsncode}%</td>
               <td>{product.purchase}</td>
-              <td>{product.hsncode}</td>
               <td>{product.saleprice}</td>
             </tr>
           ))}

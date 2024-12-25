@@ -1,11 +1,29 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import './invoice.css';
+import axios from 'axios';
+import { useLocation } from 'react-router-dom';
 
-const Iinvoice = () => {
+const Iinvoice = ({sidename}) => {
+  console.log(sidename)
+const [companyname,setcompanyname]=useState("")
+const location = useLocation();
+const { saleId } = location.state || {};
+
+useEffect(()=>{
+  const fetch=async ()=>{
+    console.log(localStorage.getItem("username"))
+    const response = await axios.post("http://localhost:5000/getcompany", {
+      name:localStorage.getItem("username")
+    });
+    console.log(response.data.message[0].companyname)
+    setcompanyname(response.data.message[0].companyname)
+  }
+  fetch()
+},[])
   return (
     <div className="invoice-container">
       <header className="invoice-header">
-        <h1 className="invoice-logo">DEMO</h1>
+        <h1 className="invoice-logo">{companyname}</h1>
         <div className="invoice-actions">
           <button className="share-button">Share</button>
           <button className="print-button">Print</button>
