@@ -8,7 +8,7 @@ app.use(express.json());
 const db = mysql.createConnection({
   host: "localhost",
   user: "root",
-  password: "Giri2006",
+  password: "Giri2006" || "giri2006",
   database: "accountingsoftware",
 });
 
